@@ -59,6 +59,7 @@ The plugin's settings are stored in `BepInEx/config/stephen.sandrock.fix.cfg`.
   - **Pin / Unpin** an NPC; pinned NPCs are stored in `[State] PinnedPeople` and appear in a Pinned group at the top.
   - Favor actions now also include **-100** and **-Max** to lower favor.
   - **Confession Gift** gives one original confession gift item matching that NPC's gift data. Give it to the NPC through the normal gift interaction to trigger the game's original confession dialogue/animation; the mod does not directly change the relationship. If confession conditions are not met, the result message explains the reason (for example 18X content disabled, same-sex restriction, already has a lover, married, proposal, breakup/divorce recovery, relationship level too low).
+  - **Clear Cooldowns** clears every daily interaction cooldown for that NPC: today's gift count (`SendGiftModule`), recent-gift / negative-energy state, the play (PK) daily counters and refusal flag, and the engagement daily count. Gift, play and date interactions can then be repeated immediately.
 - **Places**:
   - **Pin / Unpin** places; pinned places are stored in `[State] PinnedPlaces` and appear in a Pinned group at the top.
 - **Misc**:
@@ -69,7 +70,8 @@ The plugin's settings are stored in `BepInEx/config/stephen.sandrock.fix.cfg`.
   - **Infinite Ammo & No Reload** toggle: default on, persisted. Guns never spend ammo and never need reloading.
   - **Machine Name HUD** toggle: default off, persisted. Shows machine names above placed machines within 15 m at the player's eye/camera height, with a rounded dark background, centered bold text and shadow. Hidden automatically while indoors/inside a house, while any other game UI is open, and while the F6 window is open.
   - **Disable Fall Damage** toggle: default on, persisted. The player takes no fall damage; other actors are unaffected.
-  - **Animation Speed** slider: 1.0x to 20.0x, default 1.0x, persisted. Accelerates active world/character/machine Animator animations only during normal gameplay. It does not change the game clock, skips UI animations, and automatically restores 1x during dialogs, story, cutscenes, menus and other non-gameplay states so story events and dialogue timing are not skipped. When set back to 1x or disabled, original Animator speeds are restored.
+  - **Animation Speed** slider, shown at the bottom of the Misc tab: 1.0x to 20.0x, default 1.0x, persisted. Accelerates active world/character/machine Animator animations only during normal gameplay. It does not change the game clock, skips UI animations, and automatically restores 1x during dialogs, story, cutscenes, menus and other non-gameplay states so story events and dialogue timing are not skipped. When set back to 1x or disabled, original Animator speeds are restored.
+  - **Game → Time Adjustment**: **-1 Hour** and **+1 Hour** buttons move the game clock back or forward by exactly one hour. Forward moving uses the game's own time jump; moving back rewinds the clock directly and re-syncs the daily timers so the new time takes effect at once.
   - **Game → Sleep** button: puts the player to sleep immediately in the player's own bed, using the same bed selection as auto-sleep, with no late-sleep/force-sleep penalties (no HP/SP loss, no black eyes, no late-sleep count). Before sleeping, today's unfinished calendar reminders are shown in a confirmation dialog just like sleeping in bed normally; confirm to sleep or cancel to stay awake.
 
 ### Display language
@@ -158,6 +160,7 @@ The Fix plugin follows the game's display language and also updates when languag
   - 支持置顶/取消置顶，置顶列表保存在 `[State] PinnedPeople`，置顶人物显示在顶部“置顶”分组。
   - 好感度新增 `-100` 和 `-最大`，可降低好感度。
   - 新增“告白礼物”：自动给出该角色对应的原版告白礼物道具；把它按正常送礼流程送给对方即可触发游戏原版告白对话/动画，不直接修改关系阶段。如果当前告白条件不满足，会提示原因（如 18X 未开启、同性限制、已有恋人、已婚、求婚中、分手/离婚恢复期、关系等级不足等）。
+  - 新增“清除冷却”：清除该角色当天的全部互动冷却——送礼次数（`SendGiftModule`）、近期送礼与负能量状态、玩耍（PK）每日计数与拒绝标记、约会每日次数；清除后可立即再次送礼、玩耍、约会。
 - **地点**：支持置顶/取消置顶，保存在 `[State] PinnedPlaces`，置顶地点显示在顶部“置顶”分组。
 - **杂项**：
   - **跳跃高度**：×1.5 到 ×10 可选。
@@ -167,7 +170,8 @@ The Fix plugin follows the game's display language and also updates when languag
   - **无限子弹 & 无需换弹**：默认开启并持久化；枪械不消耗子弹，也不用换弹。
   - **机器名称 HUD**：默认关闭并持久化。在距离玩家 15 米内的机器上方显示名称，高度按人物相机视线高度显示，圆角半透明深色底、居中粗体字带阴影；玩家在室内/房子里、打开其他游戏界面或打开 F6 窗口时自动隐藏。
   - **取消落地伤害**：默认开启并持久化；仅玩家免疫落地伤害，不影响其他角色。
-  - **动画速度**：横向滑块 1.0 倍到 20.0 倍，默认 1.0 倍并持久化。只在正常游戏状态下加速场景/角色/机器 Animator 动画，不修改游戏时钟，不加速 UI 动画；对话、剧情、过场、菜单等非正常游戏状态会自动恢复 1 倍，避免错过剧情或触发错乱；调回 1 倍或关闭后恢复原有动画速度。
+  - **动画速度**：显示在“杂项”页底部的横向滑块，1.0 倍到 20.0 倍，默认 1.0 倍并持久化。只在正常游戏状态下加速场景/角色/机器 Animator 动画，不修改游戏时钟，不加速 UI 动画；对话、剧情、过场、菜单等非正常游戏状态会自动恢复 1 倍，避免错过剧情或触发错乱；调回 1 倍或关闭后恢复原有动画速度。
+  - **游戏 → 时间调整**：**-1 小时** 与 **+1 小时** 按钮，每次把游戏时钟回退或前进整 1 小时。前进走游戏自带的时间跳转；回退直接改写时钟并重置每日计时器，使新时间立即生效。
   - **游戏 → 睡觉**：点击后直接睡在玩家自己的床上（与自动入睡选同一张床），没有晚睡/强睡负面效果（不扣生命/体力，不加黑眼圈，不增加晚睡计数）。睡前会像主动上床睡觉一样弹出当天日历未尽事项提醒；确认后入睡，取消则保持清醒。
 
 ### 显示语言
